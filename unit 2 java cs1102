@@ -1,0 +1,167 @@
+import java.util.*;
+
+/**
+ * UoPeople CS 1102 Unit 2 Programming Assignment
+ * Library Management System with Add/Borrow/Return functionality
+ * Uses HashMap for efficient book storage and quantity management
+ * 
+ * Student: Sudais Ahmad (S578281)
+ */
+
+public class LibrarySystem {
+    // HashMap: title -> Book object (title, author, quantity)
+    private static Map<String, Book> library = new HashMap<>();
+    private static Scanner scanner = new Scanner(System.in);
+    
+    public static void main(String[] args) {
+        System.out.println("=== LIBRARY MANAGEMENT SYSTEM ===");
+        System.out.println("Welcome! Choose an option:");
+        
+        // Main menu loop
+        while (true) {
+            displayMenu();
+            int choice = getValidIntInput("Enter choice (1-4): ");
+            
+            switch (choice) {
+                case 1 -> addBook();
+                case 2 -> borrowBook();
+                case 3 -> returnBook();
+                case 4 -> {
+                    System.out.println("Thank you for using Library Management System!");
+                    scanner.close();
+                    return;
+                }
+                default -> System.out.println("❌ Invalid option! Please try again.\n");
+            }
+        }
+    }
+    
+    /**
+     * Displays the main menu options
+     */
+    private static void displayMenu() {
+        System.out.println("\n" + "=".repeat(35));
+        System.out.println("1. Add Books");
+        System.out.println("2. Borrow Books");
+        System.out.println("3. Return Books");
+        System.out.println("4. Exit");
+        System.out.println("=".repeat(35));
+    }
+    
+    /**
+     * Adds new book or updates quantity of existing book
+     */
+    private static void addBook() {
+        System.out.print("Enter book title: ");
+        String title = scanner.nextLine().trim();
+        if (title.isEmpty()) {
+            System.out.println("❌ Book title cannot be empty!");
+            return;
+        }
+        
+        System.out.print("Enter author: ");
+        String author = scanner.nextLine().trim();
+        
+        int quantity = getValidIntInput("Enter quantity to add: ");
+        if (quantity <= 0) {
+            System.out.println("❌ Quantity must be positive!");
+            return;
+        }
+        
+        // Check if book exists
+        if (library.containsKey(title)) {
+            Book existingBook = library.get(title);
+            existingBook.quantity += quantity;
+            System.out.printf("✅ Updated '%s' by %s. New quantity: %d%n", 
+                            title, existingBook.author, existingBook.quantity);
+        } else {
+            library.put(title, new Book(title, author, quantity));
+            System.out.printf("✅ Added new book: '%s' by %s (Quantity: %d)%n", 
+                            title, author, quantity);
+        }
+    }
+    
+    /**
+     * Borrows books if available
+     */
+    private static void borrowBook() {
+        System.out.print("Enter book title to borrow: ");
+        String title = scanner.nextLine().trim();
+        
+        Book book = library.get(title);
+        if (book == null) {
+            System.out.println("❌ Book not found in library!");
+            return;
+        }
+        
+        int borrowQty = getValidIntInput("Enter number of books to borrow: ");
+        if (borrowQty <= 0) {
+            System.out.println("❌ Borrow quantity must be positive!");
+            return;
+        }
+        
+        if (borrowQty > book.quantity) {
+            System.out.printf("❌ Only %d copies available. Cannot borrow %d.%n", 
+                            book.quantity, borrowQty);
+        } else {
+            book.quantity -= borrowQty;
+            System.out.printf("✅ Borrowed %d copies of '%s'. %d remaining.%n", 
+                            borrowQty, title, book.quantity);
+        }
+    }
+    
+    /**
+     * Returns books to library inventory
+     */
+    private static void returnBook() {
+        System.out.print("Enter book title to return: ");
+        String title = scanner.nextLine().trim();
+        
+        Book book = library.get(title);
+        if (book == null) {
+            System.out.println("❌ Book not found in library!");
+            return;
+        }
+        
+        int returnQty = getValidIntInput("Enter number of books to return: ");
+        if (returnQty <= 0) {
+            System.out.println("❌ Return quantity must be positive!");
+            return;
+        }
+        
+        book.quantity += returnQty;
+        System.out.printf("✅ Returned %d copies of '%s'. Total now: %d%n", 
+                        returnQty, title, book.quantity);
+    }
+    
+    /**
+     * Gets validated integer input with error handling
+     */
+    private static int getValidIntInput(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            try {
+                String input = scanner.nextLine().trim();
+                int value = Integer.parseInt(input);
+                return value;
+            } catch (NumberFormatException e) {
+                System.out.println("❌ Invalid number! Please enter a valid integer.");
+            }
+        }
+    }
+    
+    /**
+     * Book class to store title, author, and quantity
+     */
+    static class Book {
+        String title;
+        String author;
+        int quantity;
+        
+        Book(String title, String author, int quantity) {
+            this.title = title;
+            this.author = author;
+            this.quantity = quantity;
+        }
+    }
+}
